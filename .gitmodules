@@ -1,0 +1,3 @@
+[submodule "power_terminal"]
+	path = power_terminal
+	url = https://github.com/ssinprem/power_terminal

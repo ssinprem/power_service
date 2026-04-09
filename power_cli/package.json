@@ -1,0 +1,20 @@
+{
+  "name": "power",
+  "version": "1.0.1",
+  "description": "",
+  "main": "main.js",
+  "bin": {
+    "power": "main.js"
+  },
+  "scripts": {
+    "test": "node main.js status"
+  },
+  "author": "Sittisak S.",
+  "license": "ISC",
+  "dependencies": {
+    "axios": "^0.21.1",
+    "colors": "^1.4.0",
+    "sync-request": "^6.1.0",
+    "yargs": "^16.2.0"
+  }
+}

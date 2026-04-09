@@ -1,0 +1,1 @@
+sudo socat -ddd tcp:192.168.10.34:9601 pty,link=/dev/ttyJ01,raw

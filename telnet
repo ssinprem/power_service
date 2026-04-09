@@ -1,0 +1,50 @@
+#!/bin/sh
+
+API_URL="http://192.168.10.50:8080/power_terminal/api/serial"
+export no_proxy="$no_proxy,192.168.10.50"
+
+user=$(whoami)
+if [ $user = "guest" ]; then
+    if [ ! $TELNET_USER ]; then
+        echo "with user guest, you need to export env"
+        echo "  export TELNET_USER=<name>"
+        exit 1
+    fi
+    user=$TELNET_USER
+fi
+echo "User: $user"
+if [ "$SSH_TTY" != "" ]; then
+    token=$(echo "$SSH_TTY" | sed 's/\//_/g')
+else
+    token=$(date -I"ns" | cut -d"," -f2)
+fi
+
+
+flag=0
+if [ $# -gt 1 ]; then
+    number="$(($2 % 100))"
+    port="$1_$number"
+    flag=1
+    TELNET_HOST="$1"
+    TELNET_PORT="$2"
+fi
+cleanup() {
+    echo ""
+    curl "$API_URL/set_disconnect/$port/$user/$token"
+    curl -s -o /dev/null -X PATCH -d '{"USER" : null, "IP" : "'"$TELNET_HOST"'", "PORT" : "'"$TELNET_PORT"'"}' -H "Content-Type: application/json" --noproxy "*" http://192.168.10.52:7012/dcim/api/units/updateTelnetUser/ &
+    echo ""
+}
+
+if [ $flag = 1 ]; then
+    echo ""
+    status=$(curl -s "$API_URL/set_connect/$port/$user/$token")
+    curl -s -o /dev/null -X PATCH -d '{"USER" : "'$user'(not dcim)", "IP" : "'"$TELNET_HOST"'", "PORT" : "'"$TELNET_PORT"'"}' -H "Content-Type: application/json" --noproxy "*" http://192.168.10.52:7012/dcim/api/units/updateTelnetUser/ &
+    if [ "$status" != "" ]; then
+      echo "$status"
+      exit 1
+    fi
+    echo ""
+    trap cleanup INT TERM QUIT EXIT
+    echo ""
+fi
+/etc/alternatives/telnet $@
